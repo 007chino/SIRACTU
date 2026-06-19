@@ -17,4 +17,4 @@ Thumbs.db
 # PDF generation artifacts (temporary)
 convert_*.py
 final_*.py
-*.html
+/*.html
