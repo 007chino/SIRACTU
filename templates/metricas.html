@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIRACTU - Metricas de Resolucion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #222;
+      padding: 24px;
+    }
+    header {
+      background: #1a3a5c;
+      color: #fff;
+      padding: 18px 24px;
+      border-radius: 10px;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 1.3rem; }
+    header p { font-size: .85rem; opacity: .8; margin-top: 4px; }
+
+    .tarjetas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .tarjeta {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .tarjeta .valor { font-size: 1.8rem; font-weight: 700; color: #1a3a5c; }
+    .tarjeta .etiqueta { font-size: .8rem; color: #666; margin-top: 4px; }
+
+    section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    section h2 { font-size: 1rem; color: #1a3a5c; margin-bottom: 12px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef1f6; }
+    th { color: #555; font-weight: 600; font-size: .78rem; text-transform: uppercase; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: .74rem;
+      font-weight: 600;
+    }
+    .badge.alta  { background: #dcfce7; color: #166534; }
+    .badge.media { background: #fef9c3; color: #854d0e; }
+    .badge.baja  { background: #fee2e2; color: #991b1b; }
+
+    .vacio { color: #888; font-size: .88rem; padding: 10px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>SIRACTU &mdash; Metricas de Resolucion</h1>
+  <p>Universidad Nacional de San Antonio Abad del Cusco</p>
+</header>
+
+{% if m.total == 0 %}
+  <section><p class="vacio">Aun no hay interacciones registradas en sesiones_log.txt.</p></section>
+{% else %}
+
+<div class="tarjetas">
+  <div class="tarjeta">
+    <div class="valor">{{ m.total }}</div>
+    <div class="etiqueta">Consultas totales</div>
+  </div>
+  <div class="tarjeta">
+    <div class="valor">{{ "%.1f"|format(m.tasa_resolucion) }}%</div>
+    <div class="etiqueta">Tasa de resolucion autonoma</div>
+  </div>
+  <div class="tarjeta">
+    <div class="valor">{{ "%.2f"|format(m.confianza_promedio) }}</div>
+    <div class="etiqueta">Confianza promedio</div>
+  </div>
+  <div class="tarjeta">
+    <div class="valor">{{ m.tickets_pendientes }}</div>
+    <div class="etiqueta">Tickets pendientes de tutor</div>
+  </div>
+</div>
+
+<section>
+  <h2>Resolucion por categoria</h2>
+  <table>
+    <thead>
+      <tr><th>Categoria</th><th>Consultas</th><th>Tasa de resolucion</th><th>Confianza promedio</th></tr>
+    </thead>
+    <tbody>
+      {% for c in m.por_categoria %}
+      <tr>
+        <td>{{ c.categoria }}</td>
+        <td>{{ c.total }}</td>
+        <td>
+          {% set nivel = 'alta' if c.tasa_resolucion >= 80 else ('media' if c.tasa_resolucion >= 50 else 'baja') %}
+          <span class="badge {{ nivel }}">{{ "%.1f"|format(c.tasa_resolucion) }}%</span>
+        </td>
+        <td>{{ "%.2f"|format(c.confianza_promedio) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Consultas que mas fallan (candidatas a nuevas entradas del corpus)</h2>
+  {% if m.top_fallos %}
+  <table>
+    <thead><tr><th>Consulta</th><th>Veces</th></tr></thead>
+    <tbody>
+      {% for consulta, veces in m.top_fallos %}
+      <tr><td>{{ consulta }}</td><td>{{ veces }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">Ninguna consulta sin resolver todavia. </p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Tickets escalados a tutor</h2>
+  {% if m.tickets %}
+  <table>
+    <thead><tr><th>Consulta</th><th>Codigo</th><th>Tutor asignado</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for t in m.tickets %}
+      <tr>
+        <td>{{ t.consulta }}</td>
+        <td>{{ t.codigo }}</td>
+        <td>{{ t.tutor }}</td>
+        <td>{{ t.estado }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">No se han escalado consultas a tutores.</p>
+  {% endif %}
+</section>
+
+{% endif %}
+
+</body>
+</html>

@@ -18,3 +18,8 @@ Thumbs.db
 convert_*.py
 final_*.py
 /*.html
+
+# Datos personales de estudiantes (nombres, codigos) - NUNCA subir al repo publico
+/DistribuciónTutoriaacademica*.xlsx
+/src/data/tutores.json
+/escalamientos_log.txt

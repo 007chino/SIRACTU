@@ -105,6 +105,40 @@
     .badge.baja  { background: #fee2e2; color: #991b1b; }
     .sugs { font-size: .72rem; color: #555; align-self: center; }
 
+    /* ── Escalamiento a tutor humano ── */
+    .escalar {
+      margin: 6px 0 0 44px;
+      background: #fff;
+      border: 1px solid #e2c98a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-width: 78%;
+      font-size: .82rem;
+    }
+    .escalar p { margin-bottom: 6px; color: #444; }
+    .escalar .fila { display: flex; gap: 6px; }
+    .escalar input {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1px solid #c5cfe0;
+      border-radius: 14px;
+      font-size: .82rem;
+      outline: none;
+    }
+    .escalar button {
+      background: #e8b84b;
+      color: #1a3a5c;
+      border: none;
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-size: .8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .escalar button:hover { background: #d9a83a; }
+    .escalar button:disabled { background: #ccc; cursor: not-allowed; }
+
     /* ── Indicador de escritura ── */
     .typing .bubble { padding: 12px 16px; }
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
@@ -184,6 +218,12 @@
     "¿En que puedo ayudarte?"
   );
 
+  // Recordatorios proactivos de plazos institucionales (si hay alguno próximo)
+  fetch('/recordatorios')
+    .then(res => res.json())
+    .then(data => { if (data.mensaje) addBotMessage(data.mensaje); })
+    .catch(() => {});
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const texto = input.value.trim();
@@ -247,8 +287,47 @@
       wrapper.appendChild(meta);
     }
 
+    if (data && data.escalable) {
+      wrapper.appendChild(buildEscalarForm(data.consulta_original));
+    }
+
     chat.appendChild(wrapper);
     scrollDown();
+  }
+
+  function buildEscalarForm(consultaOriginal) {
+    const box = document.createElement('div');
+    box.className = 'escalar';
+    box.innerHTML = `
+      <p>¿Quieres que un tutor la revise? (tu código es opcional, pero ayuda a dirigirla directo a tu tutor)</p>
+      <div class="fila">
+        <input type="text" placeholder="Tu código de estudiante (opcional)" maxlength="6" />
+        <button type="button">Enviar a un tutor</button>
+      </div>`;
+
+    const codigoInput = box.querySelector('input');
+    const enviarBtn = box.querySelector('button');
+
+    enviarBtn.addEventListener('click', async () => {
+      enviarBtn.disabled = true;
+      enviarBtn.textContent = 'Enviando...';
+      try {
+        const res = await fetch('/escalar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mensaje: consultaOriginal, codigo: codigoInput.value.trim() }),
+        });
+        const data = await res.json();
+        box.remove();
+        addBotMessage(data.respuesta);
+      } catch {
+        enviarBtn.disabled = false;
+        enviarBtn.textContent = 'Enviar a un tutor';
+        addBotMessage('No se pudo enviar el escalamiento. Intenta de nuevo.');
+      }
+    });
+
+    return box;
   }
 
   function addTyping() {

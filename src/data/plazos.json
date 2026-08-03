@@ -1,0 +1,26 @@
+{
+  "_nota": "Plantilla de plazos institucionales para los recordatorios proactivos de SIRACTU. El equipo de Bienestar/Escuela debe actualizar estas fechas cada semestre segun el calendario academico oficial vigente de la UNSAAC. Las fechas de ejemplo aqui NO son oficiales.",
+  "plazos": [
+    {
+      "id": "mat_ext_2026_2",
+      "nombre": "Matrícula extemporánea",
+      "fecha": "2026-08-05",
+      "descripcion": "Cierre del periodo de matrícula extemporánea del semestre.",
+      "categoria": "MATRICULA"
+    },
+    {
+      "id": "eval_docente_2026_2",
+      "nombre": "Evaluación docente",
+      "fecha": "2026-08-03",
+      "descripcion": "Última semana para completar la encuesta de evaluación docente.",
+      "categoria": "ACADEMICO"
+    },
+    {
+      "id": "beca_comedor_2026_2",
+      "nombre": "Postulación a beca comedor",
+      "fecha": "2026-08-01",
+      "descripcion": "Último día para postular a la beca comedor de este semestre.",
+      "categoria": "BIENESTAR"
+    }
+  ]
+}

@@ -14,7 +14,7 @@
 - **Motor de IA Determinista:** Utiliza el algoritmo **TF-IDF** y **Similitud de Coseno** para garantizar respuestas verídicas basadas estrictamente en la normativa universitaria.
 - **Arquitectura Profesional:** Implementado bajo el paradigma de **Programación Orientada a Objetos (POO)**, facilitando su mantenimiento y escalabilidad.
 - **NLP Avanzado:** Procesamiento de lenguaje natural que incluye normalización, eliminación de stopwords y tokenización optimizada para el español.
-- **Base de Conocimiento Curada:** 38 entradas (141 vectores TF-IDF) organizadas en 6 categorías: tutoría, malla curricular, especialidades, prácticas pre-profesionales, acreditación ICACIT y bienestar universitario.
+- **Base de Conocimiento Curada:** 120 entradas (390 vectores TF-IDF) organizadas en 18 categorías: tutoría, malla curricular, especialidades, prácticas pre-profesionales, acreditación ICACIT, matrícula, trámites académicos, grados y títulos, bienestar universitario, servicios TIC, admisión, investigación y más.
 
 ---
 
@@ -64,6 +64,28 @@ https://github.com/007chino/SIRACTU
    ```
    https://colab.research.google.com/github/007chino/SIRACTU/blob/main/SIRACTU_Chatbot.ipynb
    ```
+
+5. **Canal WhatsApp (Twilio Sandbox):**
+
+   SIRACTU expone un webhook en `POST /whatsapp` compatible con el Sandbox de WhatsApp de Twilio (no requiere verificación de Meta Business ni dependencias extra — usa solo la librería estándar para armar la respuesta TwiML).
+
+   a. Crea una cuenta gratis en [twilio.com](https://www.twilio.com/) y activa el **WhatsApp Sandbox** en *Messaging &rarr; Try it out &rarr; Send a WhatsApp message*. Únete desde tu propio WhatsApp con el código `join palabra-clave` que te muestra Twilio.
+
+   b. Usa los scripts incluidos para levantar todo con un solo comando:
+      ```powershell
+      powershell -ExecutionPolicy Bypass -File .\iniciar_whatsapp.ps1
+      ```
+      Esto corre `app.py`, abre un túnel público con [cloudflared](https://github.com/cloudflare/cloudflared) (no requiere cuenta, a diferencia de ngrok) y te copia al portapapeles la URL del webhook (ej. `https://xxxx.trycloudflare.com/whatsapp`). Para apagar todo: `.\detener_whatsapp.ps1`.
+      Si no tienes `cloudflared.exe`, descárgalo una vez a tu carpeta de usuario:
+      ```powershell
+      Invoke-WebRequest -Uri "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe" -OutFile "$env:USERPROFILE\cloudflared.exe"
+      ```
+
+   c. En Twilio, pestaña **"Sandbox settings"**, pega esa URL en *"When a message comes in"* (método `POST`) y dale **Save**.
+
+   d. Listo — ya puedes chatear con SIRACTU por WhatsApp. La memoria de conversación (código de estudiante, escalamiento) se maneja por número de teléfono, aislada entre usuarios, igual que en la web.
+
+   ⚠️ El túnel de `cloudflared` genera una **URL nueva cada vez que lo reinicias** — si cierras la terminal, tendrás que repetir el paso (b) y actualizar la URL en Twilio.
 
 ---
 
